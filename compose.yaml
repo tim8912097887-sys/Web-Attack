@@ -1,0 +1,33 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: mysql_vulnerabledb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword # root 帳號密碼 (必填)
+      MYSQL_DATABASE: vulnerabledb # 對應 $dbname
+      MYSQL_USER: username # 對應 $username
+      MYSQL_PASSWORD: password # 對應 $password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "username",
+          "-ppassword",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mysql_data:
