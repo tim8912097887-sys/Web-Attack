@@ -16,12 +16,8 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // 驗證登入狀態
-if (empty($_SESSION['user_id'])) {
-    header('Location: /views/login.php', true, 303);
-    exit;
-}
+requireAuth($conn);
 
-require_once __DIR__ . '/../infrastructure/db.php';
 
 $title = '';
 $content = '';
@@ -44,13 +40,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
 
         try {
-            $pdo = getPdo('vulnerabledb');
 
             $userId = (int) $_SESSION['user_id'];
 
             // 使用 PDO quote() 處理字串，不使用 Prepared Statement。
-            $quotedTitle = $pdo->quote($title);
-            $quotedContent = $pdo->quote($content);
+            $quotedTitle = $conn->quote($title);
+            $quotedContent = $conn->quote($content);
 
             $sql = "
                 INSERT INTO comments (
@@ -64,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 )
             ";
 
-            $pdo->exec($sql);
+            $conn->exec($sql);
 
             header('Location: /views/comment.php', true, 303);
             exit;

@@ -15,17 +15,12 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// 驗證登入狀態
-if (empty($_SESSION['user_id'])) {
-    header('Location: /views/login.php', true, 303);
-    exit;
-}
 
-// 載入資料庫連線
-require_once __DIR__ . '/../infrastructure/db.php';
+// 驗證登入狀態
+requireAuth($conn);
+
 
 try {
-    $pdo = getPdo('vulnerabledb');
 
     // 分頁設定
     $perPage = 10;
@@ -37,7 +32,7 @@ try {
         : 1;
 
     // 查詢留言總筆數
-    $countStmt = $pdo->query("
+    $countStmt = $conn->query("
         SELECT COUNT(*)
         FROM comments
     ");
@@ -55,7 +50,7 @@ try {
     $offset = ($page - 1) * $perPage;
 
     // 查詢留言及留言者姓名
-    $stmt = $pdo->prepare("
+    $stmt = $conn->prepare("
         SELECT
             c.id,
             c.title,
