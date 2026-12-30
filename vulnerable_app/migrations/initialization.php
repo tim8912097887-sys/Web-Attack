@@ -1,22 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__ . '/../infrastructure/db.php';
 
 try {
-    // Connect to MySQL server.
+    // 連接 MySQL Server
     $conn = getPdo(null);
 
-    // Create database.
+    // 建立資料庫
     $conn->exec("
         CREATE DATABASE IF NOT EXISTS vulnerabledb
         CHARACTER SET utf8mb4
         COLLATE utf8mb4_0900_ai_ci
     ");
 
-    // Connect to target database.
+    // 連接目標資料庫
     $conn = getPdo('vulnerabledb');
 
-    // Create users table.
+    // 建立 users 資料表
     $conn->exec("
         CREATE TABLE IF NOT EXISTS users (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -31,9 +33,30 @@ try {
           COLLATE=utf8mb4_0900_ai_ci
     ");
 
+    // 建立 comments 資料表
+    $conn->exec("
+        CREATE TABLE IF NOT EXISTS comments (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            user_id BIGINT UNSIGNED NOT NULL,
+            title VARCHAR(100) NOT NULL,
+            content VARCHAR(500) NOT NULL,
+
+            PRIMARY KEY (id),
+
+            KEY idx_comments_user_id (user_id),
+
+            CONSTRAINT fk_comments_user_id
+                FOREIGN KEY (user_id)
+                REFERENCES users(id)
+                ON DELETE CASCADE
+                ON UPDATE CASCADE
+
+        ) ENGINE=InnoDB
+          DEFAULT CHARACTER SET=utf8mb4
+          COLLATE=utf8mb4_0900_ai_ci
+    ");
+
 } catch (PDOException $e) {
     error_log($e->getMessage());
-
     exit(1);
 }
-?>
