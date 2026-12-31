@@ -1,10 +1,18 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import cors, { type CorsOptions } from 'cors';
 import { getCookieValue } from './cookie.js';
 
 const sessionIds = new Set<string>();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+
+const corsOptions: CorsOptions = {
+  origin: 'http://localhost:5173',
+  methods: ['GET'],
+};
+
+app.use(cors(corsOptions));
 
 app.use(express.json());
 app.use(express.text());
@@ -13,10 +21,10 @@ app.get('/health', (_req: Request, res: Response) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.get('/get-sessionIds', (req: Request, res: Response) => {
+app.get('/api/sessions', (req: Request, res: Response) => {
   res.json({
     status: 'ok',
-    sessionIds: [...sessionIds],
+    data: [...sessionIds],
   });
 });
 
